@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Intercambio de Regalos</title>
+    
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+
+    <div class="container py-5">
+        
+        <section id="pantalla-inicio" class="row justify-content-center text-center">
+            <div class="col-12 col-md-8 col-lg-6">
+                <div class="card shadow-sm p-4">
+                    <img src="https://cdn-icons-png.flaticon.com/512/3134/3134706.png" alt="Logotipo Intercambio" class="img-fluid mx-auto d-block mb-3" style="max-width: 150px;">
+                    <h1 class="text-primary mb-4">Secret Santa App</h1>
+                    <p class="lead">Organiza tu intercambio de regalos fácilmente.</p>
+                    <button id="btn-iniciar" class="btn btn-primary btn-lg w-100">Comenzar</button>
+                </div>
+            </div>
+        </section>
+
+        <section id="pantalla-evento" class="row justify-content-center mt-4 d-none">
+            <div class="col-12 col-md-10 col-lg-8">
+                <div class="card shadow-sm p-4">
+                    <h2 class="mb-4">Datos del Evento</h2>
+                    
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label for="nombre-organizador" class="form-label">Nombre del Organizador</label>
+                            <input type="text" id="nombre-organizador" class="form-control" placeholder="Ej. Ana">
+                        </div>
+                        
+                        <div class="col-md-6 d-flex align-items-end">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="organizador-participa" checked>
+                                <label class="form-check-label" for="organizador-participa">
+                                    ¿El organizador participa?
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label for="select-tipo-evento" class="form-label">Tipo de evento</label>
+                            <select id="select-tipo-evento" class="form-select" onchange="if(this.value==='Otro') { document.getElementById('tipo-evento-custom').classList.remove('d-none'); } else { document.getElementById('tipo-evento-custom').classList.add('d-none'); }">
+                                <option value="Navidad">Navidad</option>
+                                <option value="Amigo Secreto">Amigo Secreto</option>
+                                <option value="San Valentín">San Valentín</option>
+                                <option value="Otro">Mostrar más (Capturar otro)</option>
+                            </select>
+                            <input type="text" id="tipo-evento-custom" class="form-control mt-2 d-none" placeholder="Escribe tu celebración">
+                        </div>
+
+                        <div class="col-md-6">
+                            <label for="fecha-evento" class="form-label">Fecha de Celebración</label>
+                            <input type="date" id="fecha-evento" class="form-control">
+                        </div>
+
+                        <div class="col-md-6">
+                            <label for="presupuesto" class="form-label">Presupuesto Sugerido</label>
+                            <input type="text" id="presupuesto" class="form-control" placeholder="Ej. $500 MXN">
+                        </div>
+                    </div>
+                    
+                    <button id="btn-siguiente-participantes" class="btn btn-success mt-4">Siguiente: Participantes</button>
+                </div>
+            </div>
+        </section>
+
+        <section id="pantalla-participantes" class="row justify-content-center mt-4 d-none">
+            <div class="col-12 col-md-10 col-lg-8">
+                <div class="card shadow-sm p-4">
+                    <h2 class="mb-4">Agregar Participantes</h2>
+                    <div class="input-group mb-3">
+                        <input type="text" id="nuevo-participante" class="form-control" placeholder="Nombre del participante">
+                        <button class="btn btn-primary" id="btn-agregar-participante">Agregar</button>
+                    </div>
+                    
+                    <ul id="lista-participantes" class="list-group mb-4"></ul>
+
+                    <button id="btn-siguiente-exclusiones" class="btn btn-success w-100">Siguiente: Exclusiones</button>
+                </div>
+            </div>
+        </section>
+
+        <section id="pantalla-exclusiones" class="row justify-content-center mt-4 d-none">
+            <div class="col-12">
+                <div class="card shadow-sm p-4">
+                    <h2 class="mb-4">Configurar Exclusiones</h2>
+                    
+                    <div class="mb-4 border-bottom pb-3">
+                        <label class="form-label fw-bold">¿Deseas agregar exclusiones? (Que alguien no le pueda regalar a otra persona)</label>
+                        <select id="hay-exclusiones" class="form-select w-auto" onchange="if(this.value==='si') { document.getElementById('zona-drag-drop').classList.remove('d-none'); } else { document.getElementById('zona-drag-drop').classList.add('d-none'); }">
+                            <option value="no">No, todos pueden regalarle a todos</option>
+                            <option value="si">Sí, configurar exclusiones</option>
+                        </select>
+                    </div>
+
+                    <div id="zona-drag-drop" class="row d-none">
+                        <p class="text-muted">Arrastra el nombre de un participante a la zona roja para crear una exclusión.</p>
+                        
+                        <div class="col-md-6 mb-3">
+                            <h4>Participantes</h4>
+                            <div id="drag-participantes" class="p-3 border rounded bg-light min-vh-25" style="min-height: 200px;">
+                                </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <h4>No puede regalarle a...</h4>
+                            <div id="drop-exclusiones" class="p-3 border border-danger rounded border-2 border-dashed bg-white" style="min-height: 200px;">
+                                </div>
+                        </div>
+                    </div>
+
+                    <button id="btn-siguiente-resumen" class="btn btn-success w-100 mt-4">Ver Resumen</button>
+                </div>
+            </div>
+        </section>
+
+        <section id="pantalla-resumen" class="row justify-content-center mt-4 d-none">
+            <div class="col-12 col-md-10">
+                <div class="card shadow-sm p-4 bg-white border-primary">
+                    <h2 class="mb-4 text-primary">Resumen del Evento</h2>
+                    <p class="text-muted small">Los siguientes datos están siendo leídos desde el LocalStorage del navegador.</p>
+                    
+                    <div id="contenedor-resumen" class="mb-4"></div>
+                    
+                    <button id="btn-realizar-sorteo" class="btn btn-warning btn-lg w-100 text-dark fw-bold">¡Realizar Sorteo!</button>
+                </div>
+            </div>
+        </section>
+
+        <section id="pantalla-resultados" class="row justify-content-center mt-4 d-none">
+            <div class="col-12 col-md-10 text-center">
+                <h2 class="mb-4 text-success">¡Resultados del Sorteo!</h2>
+                
+                <div id="contenedor-resultados" class="row g-3 justify-content-center"></div>
+                
+                <button id="btn-reiniciar" class="btn btn-outline-secondary mt-5" onclick="location.reload()">Organizar otro intercambio</button>
+            </div>
+        </section>
+
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="js/main.js"></script>
+</body>
+</html>
