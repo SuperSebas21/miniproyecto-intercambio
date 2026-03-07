@@ -1,0 +1,41 @@
+/* Archivo: css/styles.css */
+
+body {
+    font-family: 'Poppins', sans-serif;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    min-height: 100vh;
+}
+.card {
+    border: none;
+    border-radius: 1.5rem;
+    background-color: rgba(255, 255, 255, 0.95);
+}
+.text-gradient {
+    background: linear-gradient(to right, #764ba2, #667eea);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+.btn-primary {
+    background: linear-gradient(to right, #667eea, #764ba2);
+    border: none;
+    border-radius: 1rem;
+    transition: transform 0.2s;
+}
+.btn-primary:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+}
+.drag-item {
+    cursor: grab;
+    transition: all 0.2s ease;
+}
+.drag-item:active {
+    cursor: grabbing;
+    transform: scale(0.95);
+}
+.icon-large {
+    font-size: 5rem;
+    background: linear-gradient(to right, #667eea, #764ba2);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
