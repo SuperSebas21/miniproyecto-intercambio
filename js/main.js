@@ -190,7 +190,7 @@ function prepararDragAndDrop() {
         const contenedorReglas = document.getElementById('lista-reglas');
         const reglaVisual = document.createElement('div');
         reglaVisual.className = 'alert alert-danger p-2 mb-2 text-sm';
-        reglaVisual.innerHTML = `<strong>${quienRegala}</strong> 🚫 no da a <strong>${nombreArrastrado}</strong>`;
+        reglaVisual.innerHTML = `<strong>${quienRegala}</strong> no le regala a <strong>${nombreArrastrado}</strong>`;
         contenedorReglas.appendChild(reglaVisual);
     });
 }
