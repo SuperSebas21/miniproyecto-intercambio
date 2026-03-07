@@ -1,6 +1,4 @@
-// =================================================================
-// 1. ESTADO GLOBAL (Nuestra "Base de Datos" temporal)
-// =================================================================
+//Objeto principal donde se uarda la informacion del intercambio, se inicializa con valores vacíos o por defecto
 let datosIntercambio = {
     organizador: { nombre: '', participa: true },
     evento: { motivo: '', fecha: '', presupuesto: '' },
@@ -8,9 +6,8 @@ let datosIntercambio = {
     exclusiones: [] 
 };
 
-// =================================================================
-// 2. NAVEGACIÓN SPA (Single Page Application)
-// =================================================================
+//Muestra una pantalla y oculta las demás, se utiliza para navegar entre las diferentes secciones 
+// del proceso de configuración del intercambio
 function mostrarPantalla(idPantalla) {
     document.querySelectorAll('section').forEach(pantalla => {
         pantalla.classList.add('d-none');
@@ -18,32 +15,30 @@ function mostrarPantalla(idPantalla) {
     document.getElementById(idPantalla).classList.remove('d-none');
 }
 
-// =================================================================
-// 3. FUNCIÓN AUXILIAR PARA LOCALSTORAGE 
-// =================================================================
+//Guarda la informacion actual en el localstorage del navegador, se convierte el objeto datosIntercambio
+// a un string JSON para almacenarlo
 function guardarEnLocalStorage() {
     localStorage.setItem('datosIntercambio', JSON.stringify(datosIntercambio));
 }
 
-// =================================================================
-// 4. LÓGICA DE PANTALLAS (EVENTOS, PARTICIPANTES Y EXCLUSIONES)
-// =================================================================
-
-// --- PANTALLA 1: INICIO ---
+//Boton para iniciar el flujo de la app
 document.getElementById('btn-iniciar').addEventListener('click', () => {
     mostrarPantalla('pantalla-evento');
     
-    // RÚBRICA: Proponer fecha cercana (14 días en el futuro)
+    //Aqui se propone una fecha, 14 dias despues de hoy
     let fechaSugerida = new Date();
     fechaSugerida.setDate(fechaSugerida.getDate() + 14);
     document.getElementById('fecha-evento').valueAsDate = fechaSugerida;
 });
 
-// --- PANTALLA 2: DATOS DEL EVENTO ---
+//Guarda los datos del evento y pasa a la ventana siguiente de participantes, 
+// se valida que los campos no esten vacios antes de guardar
 document.getElementById('btn-siguiente-participantes').addEventListener('click', () => {
     const nombreOrg = document.getElementById('nombre-organizador').value.trim();
     const orgParticipa = document.getElementById('organizador-participa').checked;
     
+    // Si el motivo del evento es "Otro", se toma el valor del campo personalizado, 
+    // de lo contrario se toma el valor del select
     let motivoEv = document.getElementById('select-tipo-evento').value;
     if (motivoEv === 'Otro') {
         motivoEv = document.getElementById('tipo-evento-custom').value.trim();
@@ -52,6 +47,7 @@ document.getElementById('btn-siguiente-participantes').addEventListener('click',
     const fechaEv = document.getElementById('fecha-evento').value;
     const presupuestoEv = document.getElementById('presupuesto').value.trim();
 
+    // Validación básica para asegurarse de que los campos esenciales no estén vacíos
     if (!nombreOrg || !motivoEv || !fechaEv || !presupuestoEv) {
         alert("Por favor, llena todos los campos del evento.");
         return; 
@@ -60,6 +56,7 @@ document.getElementById('btn-siguiente-participantes').addEventListener('click',
     datosIntercambio.organizador = { nombre: nombreOrg, participa: orgParticipa };
     datosIntercambio.evento = { motivo: motivoEv, fecha: fechaEv, presupuesto: presupuestoEv };
 
+    // Si el organizador participa, se agrega automáticamente a la lista de participantes
     datosIntercambio.participantes = []; 
     if (orgParticipa) {
         datosIntercambio.participantes.push(nombreOrg);
@@ -70,7 +67,8 @@ document.getElementById('btn-siguiente-participantes').addEventListener('click',
     mostrarPantalla('pantalla-participantes');
 });
 
-// --- PANTALLA 3: PARTICIPANTES ---
+// Botón para agregar un nuevo participante, se valida que el nombre no este vacio y que no se repitan 
+// los participantes existentes antes de agregarlo a la lista, luego se guarda en localstorage y se renderiza la lista actualizada
 document.getElementById('btn-agregar-participante').addEventListener('click', () => {
     const inputParticipante = document.getElementById('nuevo-participante');
     const nombre = inputParticipante.value.trim();
@@ -85,6 +83,8 @@ document.getElementById('btn-agregar-participante').addEventListener('click', ()
     renderizarParticipantes();
 });
 
+// Función para renderizar la lista de participantes en la pantalla, se limpia el contenedor 
+// y se vuelve a llenar con los datos actuales
 function renderizarParticipantes() {
     const lista = document.getElementById('lista-participantes');
     lista.innerHTML = ''; 
@@ -108,7 +108,7 @@ function renderizarParticipantes() {
     });
 }
 
-// Botón de Participantes a Exclusiones
+// Botón para pasar a la pantalla de exclusiones, se valida que haya al menos 3 participantes antes de avanzar
 document.getElementById('btn-siguiente-exclusiones').addEventListener('click', () => {
     if (datosIntercambio.participantes.length < 3) {
         return alert("Necesitas al menos 3 participantes.");
@@ -117,14 +117,17 @@ document.getElementById('btn-siguiente-exclusiones').addEventListener('click', (
     prepararDragAndDrop(); 
 });
 
-// --- PANTALLA 4: EXCLUSIONES (API HTML5 DRAG & DROP) ---
+// Función para preparar la funcionalidad de Drag and Drop en la pantalla de exclusiones, 
+// se inyecta el selector de quién regala y la zona de drop, luego se crean los elementos 
+// draggables para cada participante y se configuran los eventos necesarios para el drag and drop
 function prepararDragAndDrop() {
     const dragContainer = document.getElementById('drag-participantes');
     const dropZone = document.getElementById('drop-exclusiones');
     
     dragContainer.innerHTML = ''; 
     
-    // Inyectar el selector y la zona de drop
+    // Selector de quien dara el regalo y zona de drop para las exclusiones, se genera dinámicamente 
+    // con los participantes actuales
     let selectorHTML = `
         <label class="form-label fw-bold text-danger">Selecciona quién va a regalar:</label>
         <select id="quien-regala" class="form-select mb-3 border-danger bg-white">`;
@@ -136,15 +139,17 @@ function prepararDragAndDrop() {
                      <div id="lista-reglas" class="min-vh-25"></div>`;
     dropZone.innerHTML = selectorHTML;
 
-    // Crear elementos Draggables
+    // Crear elementos draggables para cada participante, se les asigna el evento dragstart para 
+    // iniciar el arrastre
     datosIntercambio.participantes.forEach(participante => {
         const div = document.createElement('div');
-        // Estilo negro oscuro para los draggables para combinar con el nuevo diseño
+
         div.className = 'p-3 mb-2 bg-dark text-white rounded text-center shadow-sm drag-item';
         div.textContent = participante;
         div.draggable = true; 
         
-        // EVENTO 1: dragstart
+        // Evento para iniciar el arrastre, se guarda el nombre del participante en el 
+        // dataTransfer para luego recuperarlo en el drop
         div.addEventListener('dragstart', (e) => {
             e.dataTransfer.setData('text/plain', participante);
             e.target.style.opacity = '0.5';
@@ -157,7 +162,8 @@ function prepararDragAndDrop() {
         dragContainer.appendChild(div);
     });
 
-    // EVENTO 2: dragover
+    // EVENTO 2: dragover y dragleave para la zona de drop, se previene el comportamiento por defecto
+    // para permitir el drop y se agrega una clase para dar feedback visual al usuario
     dropZone.addEventListener('dragover', (e) => {
         e.preventDefault(); 
         dropZone.classList.add('bg-light');
@@ -167,7 +173,9 @@ function prepararDragAndDrop() {
         dropZone.classList.remove('bg-light');
     });
 
-    // EVENTO 3: drop
+    // EVENTO 3: drop, se recupera el nombre del participante arrastrado, se valida que no se 
+    // esté intentando excluir a sí mismo, que la exclusión no exista ya, y si todo es válido 
+    // se guarda la nueva regla de exclusión en el objeto principal y en localstorage, además de mostrarla visualmente en la pantalla
     dropZone.addEventListener('drop', (e) => {
         e.preventDefault();
         dropZone.classList.remove('bg-light');
@@ -186,7 +194,6 @@ function prepararDragAndDrop() {
         datosIntercambio.exclusiones.push({ de: quienRegala, para: nombreArrastrado });
         guardarEnLocalStorage();
 
-        // Mostrar regla visualmente
         const contenedorReglas = document.getElementById('lista-reglas');
         const reglaVisual = document.createElement('div');
         reglaVisual.className = 'alert alert-danger p-2 mb-2 text-sm';
@@ -195,26 +202,29 @@ function prepararDragAndDrop() {
     });
 }
 
-// Botón de Exclusiones a Resumen
+// Botón para pasar a la pantalla de resumen, se muestra la pantalla de resumen y se genera
 document.getElementById('btn-siguiente-resumen').addEventListener('click', () => {
     mostrarPantalla('pantalla-resumen');
     generarResumenDesdeStorage();
 });
 
-// =================================================================
-// 5. RÚBRICA: LEER DE LOCALSTORAGE (10 pts)
-// =================================================================
+// Función para generar el resumen del intercambio leyendo directamente del LocalStorage, se 
+// valida que existan datos antes de intentar generar el resumen, luego se convierte el string 
+// JSON a un objeto y se construye el HTML para mostrar toda la información del intercambio, incluyendo las exclusiones configuradas
 function generarResumenDesdeStorage() {
-    // RÚBRICA: "Leer de localstorage (No de datos en memoria RAM)"
+    
+    // Leemos directamente del LocalStorage para asegurarnos de que estamos mostrando la información más actualizada y evitar 
+    // problemas de sincronización con el objeto en memoria
     const datosGuardados = JSON.stringify(localStorage.getItem('datosIntercambio'));
     
     if(!datosGuardados) return alert("No hay datos en LocalStorage.");
 
-    // Convertimos el string nuevamente a un objeto manejable
+    // Convertimos el string JSON a un objeto para poder acceder a sus propiedades y mostrar la información en la pantalla de resumen
     const datosObj = JSON.parse(localStorage.getItem('datosIntercambio'));
     const contenedor = document.getElementById('contenedor-resumen');
     
-    // Imprimimos el resumen
+    // Construimos el HTML para mostrar la información del intercambio, incluyendo el organizador, motivo, fecha, presupuesto, 
+    // participantes y exclusiones configuradas
     let htmlResumen = `
         <ul class="list-group list-group-flush mb-3">
             <li class="list-group-item bg-light"><strong>Organizador:</strong> ${datosObj.organizador.nombre}</li>
@@ -238,11 +248,11 @@ function generarResumenDesdeStorage() {
     contenedor.innerHTML = htmlResumen;
 }
 
-// =================================================================
-// 6. RÚBRICA: ALGORITMO DE SORTEO CON EXCLUSIONES (16 pts)
-// =================================================================
+// Botón para realizar el sorteo, se lee la información directamente del LocalStorage para asegurar que se está 
+// utilizando la información más actualizada,
 document.getElementById('btn-realizar-sorteo').addEventListener('click', () => {
-    // Leemos directo del LocalStorage para asegurar la integridad
+    
+    // Leemos directamente del LocalStorage para asegurarnos de que estamos utilizando la información más actualizada
     const datos = JSON.parse(localStorage.getItem('datosIntercambio'));
     const resultados = procesarSorteo(datos.participantes, datos.exclusiones);
 
@@ -257,39 +267,41 @@ function procesarSorteo(participantes, exclusiones) {
     let exito = false;
     let asignaciones = [];
 
-    // Intentamos hacer el sorteo hasta 1000 veces si encontramos callejones sin salida
+    // El algoritmo intenta generar asignaciones válidas hasta un máximo de 1000 intentos para evitar loops 
+    // infinitos en casos con muchas exclusiones
     while (!exito && intentos < 1000) {
         intentos++;
         asignaciones = [];
-        let disponibles = [...participantes]; // Copia de los que faltan por recibir
+        let disponibles = [...participantes]; // Copia de la lista de participantes para ir eliminando a medida que se asignan regalos
         exito = true;
 
         for (let i = 0; i < participantes.length; i++) {
             const donante = participantes[i];
             
-            // Filtramos a quién le puede dar este donante
+            // Filtrar las opciones válidas para el donante actual, aplicando las reglas de exclusión
             let opcionesValidas = disponibles.filter(receptor => {
-                // Regla 1: No se puede dar a sí mismo
+
+                // Regla 1: No puede regalarse a sí mismo
                 if (receptor === donante) return false;
                 
-                // Regla 2: Validar exclusiones (Drag and Drop)
+                // Regla 2: Verificar si existe una exclusión que impida que el donante regale al receptor
                 const estaExcluido = exclusiones.some(ex => ex.de === donante && ex.para === receptor);
                 return !estaExcluido;
             });
 
-            // Si alguien se queda sin opciones válidas, el sorteo fracasó. Rompemos y volvemos a intentar el While.
+            // Si no hay opciones válidas para el donante actual, el intento falla y se reinicia el proceso
             if (opcionesValidas.length === 0) {
                 exito = false; 
                 break;
             }
 
-            // Elegir un receptor al azar de las opciones válidas
+            // Seleccionar aleatoriamente una opción válida para el donante actual
             const indiceAleatorio = Math.floor(Math.random() * opcionesValidas.length);
             const elegido = opcionesValidas[indiceAleatorio];
             
             asignaciones.push({ da: donante, recibe: elegido });
 
-            // Quitar al elegido de la lista de disponibles para que nadie reciba dos regalos
+           // Eliminar al receptor elegido de la lista de disponibles para evitar que otro donante lo elija
             disponibles = disponibles.filter(d => d !== elegido);
         }
     }
@@ -302,6 +314,9 @@ function procesarSorteo(participantes, exclusiones) {
     return asignaciones;
 }
 
+// Función para pintar los resultados del sorteo en la pantalla, se recibe un array de objetos con 
+// las asignaciones y se genera el HTML para mostrar quién regala a quién, se eliminó el icono de 
+// regalo y la clase text-success para un diseño más limpio
 function pintarResultados(resultados) {
     const contenedor = document.getElementById('contenedor-resultados');
     contenedor.innerHTML = '';
@@ -310,7 +325,7 @@ function pintarResultados(resultados) {
         const div = document.createElement('div');
         div.className = 'col-12 col-md-6 col-lg-4';
         
-        // MODIFICADO: Eliminado el icono de regalo bi-gift y la clase text-success
+        // Se construye el HTML para mostrar cada asignación, se muestra el nombre del donante y el receptor de manera clara y destacada
         div.innerHTML = `
             <div class="card h-100 shadow-sm border-0 rounded-4">
                 <div class="card-body p-4 text-center">
