@@ -15,6 +15,7 @@ function mostrarPantalla(idPantalla) {
     document.getElementById(idPantalla).classList.remove('d-none');
 }
 
+// NUMERO 2
 //Guarda la informacion actual en el localstorage del navegador, se convierte el objeto datosIntercambio
 // a un string JSON para almacenarlo
 function guardarEnLocalStorage() {
@@ -67,6 +68,7 @@ document.getElementById('btn-siguiente-participantes').addEventListener('click',
     mostrarPantalla('pantalla-participantes');
 });
 
+//NUMERO 3
 // Botón para agregar un nuevo participante, se valida que el nombre no este vacio y que no se repitan 
 // los participantes existentes antes de agregarlo a la lista, luego se guarda en localstorage y se renderiza la lista actualizada
 document.getElementById('btn-agregar-participante').addEventListener('click', () => {
@@ -117,6 +119,7 @@ document.getElementById('btn-siguiente-exclusiones').addEventListener('click', (
     prepararDragAndDrop(); 
 });
 
+//NUMERO 6
 // Función para preparar la funcionalidad de Drag and Drop en la pantalla de exclusiones, 
 // se inyecta el selector de quién regala y la zona de drop, luego se crean los elementos 
 // draggables para cada participante y se configuran los eventos necesarios para el drag and drop
@@ -173,6 +176,7 @@ function prepararDragAndDrop() {
         dropZone.classList.remove('bg-light');
     });
 
+    //NUMERO 4
     // EVENTO 3: drop, se recupera el nombre del participante arrastrado, se valida que no se 
     // esté intentando excluir a sí mismo, que la exclusión no exista ya, y si todo es válido 
     // se guarda la nueva regla de exclusión en el objeto principal y en localstorage, además de mostrarla visualmente en la pantalla
@@ -248,6 +252,7 @@ function generarResumenDesdeStorage() {
     contenedor.innerHTML = htmlResumen;
 }
 
+//NUMERO 5
 // Botón para realizar el sorteo, se lee la información directamente del LocalStorage para asegurar que se está 
 // utilizando la información más actualizada,
 document.getElementById('btn-realizar-sorteo').addEventListener('click', () => {
